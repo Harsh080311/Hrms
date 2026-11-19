@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const dotenv = require('dotenv');
 
+dotenv.config({ path: path.join(__dirname, '..', '.env') });
 dotenv.config();
 
 let pool = null;
@@ -28,7 +29,9 @@ async function initializeDatabase() {
 
     const poolConfig = {
       connectionString,
-      connectionTimeoutMillis: 5000,
+      connectionTimeoutMillis: 15000,
+      idleTimeoutMillis: 30000,
+      max: 20,
       ...(isCloudOrProd ? { ssl: { rejectUnauthorized: false } } : {})
     };
 

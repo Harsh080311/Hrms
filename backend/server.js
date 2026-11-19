@@ -1,10 +1,13 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const path = require('path');
+
+dotenv.config({ path: path.join(__dirname, '.env') });
+dotenv.config();
+
 const db = require('./db');
 const { seedData } = require('./db/seed');
-
-dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
