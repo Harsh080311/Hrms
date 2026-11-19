@@ -17,11 +17,22 @@ async function initializeDatabase() {
 
   // Try real PostgreSQL connection first
   try {
-    const realPool = new Pool({
-      connectionString,
-      connectionTimeoutMillis: 2000,
-    });
+    const isCloudOrProd = 
+      process.env.NODE_ENV === 'production' || 
+      connectionString.includes('sslmode=require') ||
+      connectionString.includes('neon.tech') ||
+      connectionString.includes('supabase.co') ||
+      connectionString.includes('render.com') ||
+      connectionString.includes('railway.app') ||
+      connectionString.includes('aivencloud.com');
 
+    const poolConfig = {
+      connectionString,
+      connectionTimeoutMillis: 5000,
+      ...(isCloudOrProd ? { ssl: { rejectUnauthorized: false } } : {})
+    };
+
+    const realPool = new Pool(poolConfig);
     const client = await realPool.connect();
     console.log(`[DB] Successfully connected to PostgreSQL database at ${realPool.options.host || 'specified host'}`);
     
