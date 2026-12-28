@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: hrms-backend
+    runtime: docker
+    rootDir: hrms/backend
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      # TiDB Cloud JDBC URL format:
+      # jdbc:mysql://<HOST>:4000/hrms?sslMode=VERIFY_IDENTITY&enabledTLSProtocols=TLSv1.2,TLSv1.3&createDatabaseIfNotExist=true&serverTimezone=UTC
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: https://your-hrms-frontend.vercel.app
