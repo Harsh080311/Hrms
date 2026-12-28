@@ -1,0 +1,192 @@
+{
+  "info": {
+    "name": "WorkPulse HRMS API",
+    "description": "Postman collection for testing the WorkPulse HRMS Spring Boot + JWT + MySQL API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "token", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.token) { pm.collectionVariables.set('token', data.token); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@hrms.com\",\n  \"password\": \"Admin@123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Register Employee",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Ananya\",\n  \"lastName\": \"Iyer\",\n  \"email\": \"ananya.iyer@hrms.com\",\n  \"password\": \"Ananya@1234\",\n  \"phone\": \"+91 98765 43220\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Current User (/me)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Get Dashboard Summary",
+          "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/summary" }
+        }
+      ]
+    },
+    {
+      "name": "Employees",
+      "item": [
+        {
+          "name": "List Employees",
+          "request": { "method": "GET", "url": "{{baseUrl}}/employees" }
+        },
+        {
+          "name": "Create Employee",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Kabir\",\n  \"lastName\": \"Mehta\",\n  \"email\": \"kabir.m@hrms.com\",\n  \"phone\": \"+91 98765 43221\",\n  \"departmentId\": 1,\n  \"designationId\": 4,\n  \"employmentType\": \"FULL_TIME\",\n  \"baseSalary\": 85000,\n  \"role\": \"EMPLOYEE\"\n}"
+            },
+            "url": "{{baseUrl}}/employees"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Departments",
+      "item": [
+        { "name": "List Departments", "request": { "method": "GET", "url": "{{baseUrl}}/departments" } },
+        {
+          "name": "Create Department",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Legal\",\n  \"description\": \"Corporate legal and compliance\"\n}" },
+            "url": "{{baseUrl}}/departments"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Attendance",
+      "item": [
+        { "name": "List Attendance", "request": { "method": "GET", "url": "{{baseUrl}}/attendance" } },
+        { "name": "My Today Status", "request": { "method": "GET", "url": "{{baseUrl}}/attendance/today" } },
+        {
+          "name": "Clock In",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"PRESENT\",\n  \"notes\": \"Starting work\"\n}" },
+            "url": "{{baseUrl}}/attendance/clock-in"
+          }
+        },
+        {
+          "name": "Clock Out",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"notes\": \"Wrapping up\"\n}" },
+            "url": "{{baseUrl}}/attendance/clock-out"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Leaves",
+      "item": [
+        { "name": "List Leave Types", "request": { "method": "GET", "url": "{{baseUrl}}/leaves/types" } },
+        { "name": "List Leave Requests", "request": { "method": "GET", "url": "{{baseUrl}}/leaves" } },
+        {
+          "name": "Apply Leave",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"leaveTypeId\": 1,\n  \"startDate\": \"2027-01-10\",\n  \"endDate\": \"2027-01-12\",\n  \"reason\": \"Short trip\"\n}" },
+            "url": "{{baseUrl}}/leaves"
+          }
+        },
+        {
+          "name": "Review Leave (Approve)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"APPROVED\"\n}" },
+            "url": "{{baseUrl}}/leaves/1/review"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payroll",
+      "item": [
+        { "name": "List Payroll Records", "request": { "method": "GET", "url": "{{baseUrl}}/payroll" } },
+        {
+          "name": "Generate Bulk Payroll",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"payPeriodStart\": \"2026-12-01\",\n  \"payPeriodEnd\": \"2026-12-31\",\n  \"bonus\": 5000,\n  \"currency\": \"INR\"\n}" },
+            "url": "{{baseUrl}}/payroll/generate"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Holidays",
+      "item": [
+        { "name": "List Holidays", "request": { "method": "GET", "url": "{{baseUrl}}/holidays" } }
+      ]
+    }
+  ]
+}
