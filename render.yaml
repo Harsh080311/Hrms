@@ -2,7 +2,7 @@ services:
   - type: web
     name: hrms-backend
     runtime: docker
-    rootDir: hrms/backend
+    rootDir: backend
     plan: free
     healthCheckPath: /api/health
     envVars:
